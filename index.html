@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para ti ❤️</title>
+    <style>
+        /* RESET Y ESTILOS GENERALES (UX Limpio) */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Para que nada se salga de la pantalla */
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* DISEÑO DE TARJETA (Glassmorphism sutil) */
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            margin: auto;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            color: #d32f2f; /* Un rojo elegante, no chillón */
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        img {
+            width: 150px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap; /* Para móviles */
+            min-height: 100px; /* Espacio reservado para crecimiento */
+        }
+
+        /* BOTONES (UI Moderno) */
+        .btn {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); /* Efecto rebote suave */
+            font-weight: bold;
+        }
+
+        .btn-yes {
+            background-color: #ff4081;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 64, 129, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.05);
+            background-color: #f50057;
+        }
+
+        .btn-no {
+            background-color: #e0e0e0;
+            color: #333;
+            position: relative; /* Necesario para moverlo después */
+        }
+
+        /* RESPUESTA FINAL */
+        .success-message {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 192, 203, 0.95);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+        }
+        
+        .success-message h2 {
+            font-size: 3rem;
+            color: #880e4f;
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExN2l4ZDN5ZnJjZ2J6ZnR4ZDN5ZnJjZ2J6ZnR4ZDN5ZnJjZ2J6ZnR4eCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Bears">
+        
+        <h1>¿Quieres ser mi San Valentín?</h1>
+        
+        <div class="buttons">
+            <button class="btn btn-yes" onclick="acepta()">SÍ, CLARO QUE SÍ</button>
+            <button class="btn btn-no" id="btnNo" onmouseover="escapa(this)" onclick="insiste()">No</button>
+        </div>
+    </div>
+
+    <div class="success-message" id="successScreen">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3BkbHVqZnJjZ2J6ZnR4ZDN5ZnJjZ2J6ZnR4ZDN5ZnJjZ2J6ZnR4eCZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/T86i6yDyOYz7J6dPhf/giphy.gif" style="width: 200px;">
+        <h2>¡Sabía que dirías que sí! ❤️</h2>
+        <p style="font-size: 1.5rem; margin-top: 20px;">Nos vemos el 14 (o cuando tú digas)</p>
+    </div>
+
+    <script>
+        // LÓGICA UX
+        let frases = [
+            "¿No?",
+            "¿Estás segura?",
+            "¿De verdad?",
+            "Piénsalo bien...",
+            "¡Mira que te pierdes los chocolates!",
+            "No seas así...",
+            "¡Me vas a romper el corazón!",
+            "¡Voy a llorar!",
+            "Ya no hay opción...",
+            "¡Dale al SÍ por favor!"
+        ];
+
+        let index = 0;
+        let tamanoBtnSi = 1.2; // Tamaño inicial en REM
+        let clicksEnNo = 0;
+
+        function insiste() {
+            clicksEnNo++;
+            let btnNo = document.getElementById("btnNo");
+            let btnSi = document.querySelector(".btn-yes");
+
+            // 1. CAMBIO DE TEXTO (Negociación)
+            if (index < frases.length) {
+                btnNo.innerText = frases[index];
+                index++;
+            } else {
+                btnNo.innerText = "¡IMPOSIBLE!";
+            }
+
+            // 2. CRECIMIENTO DEL BOTÓN SÍ (Presión Visual)
+            tamanoBtnSi += 0.4; 
+            btnSi.style.fontSize = tamanoBtnSi + "rem";
+            btnSi.style.padding = (15 + (clicksEnNo * 5)) + "px " + (30 + (clicksEnNo * 10)) + "px";
+
+            // 3. EVASIÓN (Si insiste mucho, el botón se mueve)
+            if (clicksEnNo > 4) {
+                moverBoton(btnNo);
+            }
+        }
+
+        // Función para que el botón "huya" al pasar el mouse (Desktop) o tocar (Móvil)
+        function escapa(elemento) {
+            if (clicksEnNo > 2) { // Solo empieza a huir después de un par de intentos
+                moverBoton(elemento);
+            }
+        }
+
+        function moverBoton(elemento) {
+            // Calcula una posición aleatoria dentro de la ventana
+            const x = Math.random() * (window.innerWidth - elemento.offsetWidth);
+            const y = Math.random() * (window.innerHeight - elemento.offsetHeight);
+            
+            elemento.style.position = "absolute";
+            elemento.style.left = x + "px";
+            elemento.style.top = y + "px";
+        }
+
+        function acepta() {
+            document.getElementById("successScreen").style.display = "flex";
+            // Aquí podrías agregar confeti si quisieras usar una librería externa
+        }
+    </script>
+</body>
+</html>
